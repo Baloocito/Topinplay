@@ -9,8 +9,13 @@ enum class SourceType(
     val input: InputKind = InputKind.URL,
     val auth: Boolean = false,
 ) {
-    M3U_URL("Lista M3U por URL"),
+    M3U_URL("Lista M3U o stream HLS por URL"),
     M3U_FILE("Lista M3U desde archivo", InputKind.FILE),
+    JSON_API("API JSON propia"),
+    JELLYFIN("Jellyfin", auth = true),
+    SUBSONIC("Subsonic / Navidrome (música)", auth = true),
+    WEBDAV("WebDAV", auth = true),
+    LOCAL_FOLDER("Carpeta del dispositivo", InputKind.FOLDER),
 }
 
 /** Un elemento reproducible (canal, película, pista, etc.) devuelto por una fuente. */

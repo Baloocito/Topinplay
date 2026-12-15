@@ -7,37 +7,23 @@ import cl.topingames.topinplay.core.SourceType
 import cl.topingames.topinplay.data.SourceEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
- * Contrato de toda fuente de contenido. Para agregar un método nuevo
- * (Jellyfin, Subsonic, API JSON, etc.) se implementa esta interfaz y se
- * registra en [SourceRegistry].
+ * Contrato de toda fuente de contenido. Para agregar un método nuevo se implementa
+ * esta interfaz y se registra en [SourceRegistry].
  */
 interface SourceProvider {
     suspend fun load(source: SourceEntity): List<MediaEntry>
 }
 
 class M3uUrlProvider : SourceProvider {
-    override suspend fun load(source: SourceEntity): List<MediaEntry> = withContext(Dispatchers.IO) {
-        val conn = URL(source.location).openConnection() as HttpURLConnection
-        conn.connectTimeout = 15_000
-        conn.readTimeout = 30_000
-        conn.instanceFollowRedirects = true
-        try {
-            if (conn.responseCode !in 200..299) {
-                throw IllegalStateException("HTTP ${conn.responseCode}")
-            }
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
-            if (M3uParser.isHlsPlaylist(text)) {
-                // La URL es un stream HLS directo: se reproduce tal cual.
-                listOf(MediaEntry(name = source.name, url = source.location))
-            } else {
-                M3uParser.parse(text, source.location)
-            }
-        } finally {
-            conn.disconnect()
+    override suspend fun load(source: SourceEntity): List<MediaEntry> {
+        val text = Http.get(source.location)
+        return if (M3uParser.isHlsPlaylist(text)) {
+            // La URL es un stream HLS directo: se reproduce tal cual.
+            listOf(MediaEntry(name = source.name, url = source.location))
+        } else {
+            M3uParser.parse(text, source.location)
         }
     }
 }
@@ -54,6 +40,11 @@ class SourceRegistry(context: Context) {
     private val providers: Map<SourceType, SourceProvider> = mapOf(
         SourceType.M3U_URL to M3uUrlProvider(),
         SourceType.M3U_FILE to M3uFileProvider(context.applicationContext),
+        SourceType.JSON_API to JsonApiProvider(),
+        SourceType.JELLYFIN to JellyfinProvider(),
+        SourceType.SUBSONIC to SubsonicProvider(),
+        SourceType.WEBDAV to WebDavProvider(),
+        SourceType.LOCAL_FOLDER to LocalFolderProvider(context.applicationContext),
     )
 
     fun providerFor(type: SourceType): SourceProvider =
