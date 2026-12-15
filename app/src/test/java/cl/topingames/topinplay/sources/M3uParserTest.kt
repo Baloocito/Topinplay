@@ -28,6 +28,19 @@ class M3uParserTest {
     }
 
     @Test
+    fun resolvesRelativeUrlsAgainstBase() {
+        val items = M3uParser.parse("#EXTINF:-1,Uno\nseg/uno.m3u8", "https://host/a/b/list.m3u8")
+        assertEquals("https://host/a/b/seg/uno.m3u8", items[0].url)
+    }
+
+    @Test
+    fun detectsHlsMasterPlaylist() {
+        val master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nhd.m3u8\n"
+        assertEquals(true, M3uParser.isHlsPlaylist(master))
+        assertEquals(false, M3uParser.isHlsPlaylist("#EXTM3U\n#EXTINF:-1,Uno\nhttp://x/uno.m3u8"))
+    }
+
+    @Test
     fun urlWithoutExtinfUsesLastPathSegmentAsName() {
         val items = M3uParser.parse("http://example.com/path/video.mp4")
         assertEquals(1, items.size)

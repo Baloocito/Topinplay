@@ -29,7 +29,13 @@ class M3uUrlProvider : SourceProvider {
             if (conn.responseCode !in 200..299) {
                 throw IllegalStateException("HTTP ${conn.responseCode}")
             }
-            M3uParser.parse(conn.inputStream.bufferedReader().use { it.readText() })
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            if (M3uParser.isHlsPlaylist(text)) {
+                // La URL es un stream HLS directo: se reproduce tal cual.
+                listOf(MediaEntry(name = source.name, url = source.location))
+            } else {
+                M3uParser.parse(text, source.location)
+            }
         } finally {
             conn.disconnect()
         }

@@ -34,7 +34,7 @@ fun PlayerScreen(entry: MediaEntry) {
     DisposableEffect(exo) {
         val listener = object : Player.Listener {
             override fun onPlayerError(e: PlaybackException) {
-                error = e.errorCodeName
+                error = listOfNotNull(e.errorCodeName, e.cause?.message).joinToString("\n")
             }
         }
         exo.addListener(listener)
@@ -64,7 +64,7 @@ fun PlayerScreen(entry: MediaEntry) {
         val message = error
         if (message != null) {
             Text(
-                "Error de reproducción: $message",
+                "Error de reproducción: $message\n${entry.url}",
                 color = Color.White,
                 modifier = Modifier
                     .align(Alignment.Center)
