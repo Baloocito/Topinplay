@@ -57,6 +57,10 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
     implementation("androidx.media3:media3-ui:$media3")
+    implementation("androidx.media3:media3-session:$media3")
+    implementation("com.google.guava:guava:33.3.1-android")
+
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     val room = "2.6.1"
     implementation("androidx.room:room-runtime:$room")
