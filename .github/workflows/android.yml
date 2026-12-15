@@ -22,7 +22,7 @@ jobs:
           gradle-version: 8.9
 
       - name: Tests, lint y APK debug
-        run: gradle testDebugUnitTest lintDebug assembleDebug --stacktrace
+        run: gradle testDebugUnitTest lintDebug assembleDebug assembleRelease --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
